@@ -466,6 +466,43 @@ int qtRemove(QuadNode *node, float x, float y, int id)
 int qtNearest(const QuadNode *node, const Boid flock[], float x, float y,
               int skip, float *bestDistSq)
 {
+      if(boxDistanceSq(node->box, x, y) >= *bestDistSq){
+        return -1;
+    }
+ int bestId = -1;
+
+  if(isLeaf(node)){
+
+    for(int i = 0; i < node->boids.size; i++){
+         int id = node->boids.data[i];
+         
+         if(id == skip){
+            continue;
+         }
+        float dx = flock[id].x - x;
+        float dy = flock[id].y - y;
+        float distanceSq = dx*dx + dy*dy;
+        if(distanceSq < *bestDistSq){
+            *bestDistSq = distanceSq;
+            bestId = id;
+        }
+    }
+    return bestId;
+  }
+  int index = childIndexFor(node , x, y);
+  bestId = qtNearest(node->child[index] , flock ,x,y,skip,bestDistSq);
+
+   for(int i = 0; i < 4; i++){
+
+        if(i == index){
+            continue;
+        }
+
+          int result = qtNearest(node->child[i], flock, x, y, skip, bestDistSq);
+          if(result != -1){
+            bestId = result;
+          }
     /* TODO: write this function (see the comment above). */
-    (void)node; (void)flock; (void)x; (void)y; (void)skip; (void)bestDistSq; return -1;
+        }
+        return bestId;
 }
