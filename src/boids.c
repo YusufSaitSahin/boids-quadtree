@@ -317,7 +317,38 @@ int updateTree(QuadNode *root, const Boid oldFlock[], const Boid newFlock[],
                int count, DynamicArray *movers)
 
 {
+    movers->size = 0;
     
+    for(int i = 0 ; i< count ; i++){
+
+    float oldX = oldFlock[i].x;
+    float oldY = oldFlock[i].y;
+
+    float newX = newFlock[i].x;
+    float newY = newFlock[i].y;
+
+    QuadNode *leaf = qtFindLeaf(root , oldX ,oldY); 
+
+     if(leaf == NULL){
+            return -1;
+        }
+
+    if(!boxOwnsPoint(leaf->box , newX,newY)){
+    if(!qtRemove(root , oldX , oldY,i)){
+return -1;
+    }
+    append(movers,i);
+    }
+}
+
+ for(int j = 0; j<movers->size ; j++){
+    int id = movers->data[j];
+    if(!qtInsert(root , newFlock ,id)){
+        return -1;
+    }
+   }
+   return movers->size;
+
     /* TODO: write this function (see the comment above). */
-    (void)root; (void)oldFlock; (void)newFlock; (void)count; (void)movers; return -1;
+    
 }
